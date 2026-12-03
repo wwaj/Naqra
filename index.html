@@ -104,9 +104,11 @@ function render(){const f=document.activeElement&&document.activeElement.id==='p
 addEventListener('hashchange',render);
 render();
 (async()=>{try{const slug=new URLSearchParams(location.search).get('shop')||'demo';
- const {data}=await sb.from('shops').select('id').eq('slug',slug).single();if(!data){$('#live').textContent='المحل غير موجود.';return}
- shopId=data.id;$('#live').textContent='متصل بقاعدة البيانات.';await load();
- sb.channel('o').on('postgres_changes',{event:'*',schema:'public',table:'orders'},load).subscribe();setInterval(load,8000)}catch(e){$('#live').textContent='تعذر الاتصال بقاعدة البيانات.'}})();
+ let r=await sb.from('shops').select('id,slug').eq('slug',slug).limit(1);let sh=r.data&&r.data[0];
+ if(!sh&&!r.error){r=await sb.from('shops').select('id,slug').limit(1);sh=r.data&&r.data[0]}
+ if(!sh){$('#live').textContent=r.error?('خطأ: '+r.error.message):'ما لقيت أي محل. غالباً صلاحية القراءة (RLS) تحجبه.';return}
+ shopId=sh.id;$('#live').textContent='متصل بقاعدة البيانات.';await load();
+ sb.channel('o').on('postgres_changes',{event:'*',schema:'public',table:'orders'},load).subscribe();setInterval(load,8000)}catch(e){$('#live').textContent='تعذر الاتصال: '+(e&&e.message||e)}})();
 </script>
 </body>
 </html>
