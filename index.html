@@ -68,19 +68,23 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 const MENU=[['إسبريسو','دبل شوت من محصول الموسم',12,'القهوة'],['كورتادو','إسبريسو مع حليب مبخّر',16,'القهوة'],['فلات وايت','حليب مخملي ودبل شوت',18,'القهوة'],['سبانش لاتيه','حليب مكثف وحليب مبخّر',20,'القهوة'],['كرواسون','زبدة فرنسية',9,'الحلى'],['تشيز كيك','سان سيباستيان',24,'الحلى']];
 const sb=supabase.createClient('https://qxdtnvboyasfvyrvlced.supabase.co','sb_publishable_a9efWD3OCc3ROSaZhRb9TQ_tP1MbG4U');let shopId=null,orders=[],st={step:0,type:'سيارة',plate:'',color:'',cart:{},my:null,ring:false,stars:0,alerted:false},stamps=+ls('g')||0;
 const mode=()=>location.hash==='#shop'?'s':'c';
-function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.25,c.currentTime);o.start();o.stop(c.currentTime+.6)}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+let RA=null,AC=null,iv=null;
+function mkWav(){const sr=8000,n=sr*2,b=new DataView(new ArrayBuffer(44+n*2));const w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);for(let i=0;i<n;i++){const t=i/sr;b.setInt16(44+i*2,(t%.5)<.3?Math.sin(2*Math.PI*880*t)*16000:0,true)}return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unlock(){try{navigator.audioSession.type='playback'}catch(e){}try{RA=RA||new Audio(mkWav())}catch(e){}try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}}
+function tone(t){try{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.setValueAtTime(.35,AC.currentTime+t);g.gain.setValueAtTime(0,AC.currentTime+t+.3);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.35)}catch(e){}}
+function beep(){unlock();[0,.5,1,1.5].forEach(tone);try{RA.currentTime=0;const p=RA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 const total=()=>MENU.reduce((a,m,i)=>a+(st.cart[i]||0)*m[2],0);
 const valid=()=>st.type==='سيارة'?/^\d{3,4}$/.test(st.plate.trim()):st.plate.trim().length>0;
 async function save(o){const {data,error}=await sb.from('orders').insert({shop_id:shopId,number:o.n,type:o.type,detail:o.det,items:o.items,total:o.tot}).select().single();if(error){alert('تعذر إرسال الطلب، حاول مرة ثانية');st.step=1;render();return}st.my=data.id;await load()}
 async function patch(k){const {error}=await sb.from('orders').update({status:'ready',ready_at:new Date().toISOString()}).eq('id',k);if(error)alert('تعذر التحديث');await load()}
 async function load(){if(!shopId)return;let q=sb.from('orders').select('*').eq('shop_id',shopId);if(mode()==='s'){const d=new Date();d.setHours(0,0,0,0);q=q.gte('created_at',d.toISOString()).order('created_at')}else if(st.my)q=q.eq('id',st.my);else{orders=[];return}
  const {data}=await q;orders=(data||[]).map(r=>({k:r.id,n:r.number,type:r.type,det:r.detail||'',items:r.items||'',tot:+r.total||0,s:r.status,ts:Date.parse(r.created_at),rt:r.ready_at?Date.parse(r.ready_at):0}));
- const m=orders.find(o=>o.k===st.my);if(m&&m.s==='ready'&&!st.alerted){st.alerted=true;beep()}render()}
+ const m=orders.find(o=>o.k===st.my);if(m&&m.s==='ready'&&!st.alerted){st.alerted=true;beep();clearInterval(iv);iv=setInterval(beep,4000)}render()}
 function place(){const it=MENU.map((m,i)=>(st.cart[i]?st.cart[i]+'× '+m[0]:'')).filter(Boolean).join('، ');
  const o={n:100+Math.floor(Math.random()*900),type:st.type,det:st.type==='سيارة'?st.plate.trim()+(st.color?' · '+st.color:''):st.plate.trim(),items:it,tot:total(),s:'new',ts:Date.now()};
  st.my=null;st.step=2;st.alerted=false;save(o)}
 function ringOn(){st.ring=true;try{navigator.wakeLock.request('screen')}catch(e){}beep();render()}
-function done(){stamps=Math.min(8,stamps+1);ls('g',stamps);st.step=3;render()}
+function done(){clearInterval(iv);stamps=Math.min(8,stamps+1);ls('g',stamps);st.step=3;render()}
 function reset(){st={step:0,type:'سيارة',plate:'',color:'',cart:{},my:null,ring:false,stars:0,alerted:false};render()}
 function digits(n,on){return `<div class="board ${on?'on':''}"><small>${on?'طلبك جاهز':'رقم طلبك'}</small><div class="digits">${String(n).split('').map(d=>`<b>${d}</b>`).join('')}</div></div>`}
 function customer(){
