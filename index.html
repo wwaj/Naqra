@@ -108,17 +108,18 @@ function tone(t){try{const o=AC.createOscillator(),g=AC.createGain();o.connect(g
 function beep(){unlock();[0,.5,1,1.5].forEach(tone);try{RA.currentTime=0;const p=RA.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 const total=()=>MENU.reduce((a,m,i)=>a+(st.cart[i]||0)*m[2],0);
 const valid=()=>st.type==='سيارة'?/^\d{3,4}$/.test(st.plate.trim()):st.plate.trim().length>0;
-async function save(o){const {data,error}=await sb.from('orders').insert({shop_id:shopId,number:o.n,type:o.type,detail:o.det,items:o.items,total:o.tot}).select().single();if(error){alert('تعذر إرسال الطلب، حاول مرة ثانية');st.step=1;render();return}st.my=data.id;await load()}
+async function save(o){const {data,error}=await sb.from('orders').insert({shop_id:shopId,number:o.n,type:o.type,detail:o.det,items:o.items,total:o.tot}).select().single();if(error){alert('تعذر إرسال الطلب، حاول مرة ثانية');st.step=1;render();return}st.my=data.id;ls('o',data.id);await load()}
 async function patch(k){const {error}=await sb.from('orders').update({status:'ready',ready_at:new Date().toISOString()}).eq('id',k);if(error){alert('تعذر التحديث')}else{try{fetch('/api/notify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:k})})}catch(e){}}await load()}
 async function load(){if(!shopId)return;let q=sb.from('orders').select('*').eq('shop_id',shopId);if(mode()==='s'){const d=new Date();d.setHours(0,0,0,0);q=q.gte('created_at',d.toISOString()).order('created_at')}else if(st.my)q=q.eq('id',st.my);else{orders=[];return}
  const {data}=await q;orders=(data||[]).map(r=>({k:r.id,n:r.number,type:r.type,det:r.detail||'',items:r.items||'',tot:+r.total||0,s:r.status,ts:Date.parse(r.created_at),rt:r.ready_at?Date.parse(r.ready_at):0}));
+ if(mode()==='c'&&st.my){const o0=orders[0];if(!o0||Date.now()-o0.ts>43200000){ls('o','');st.my=null;st.step=0;orders=[]}}
  const m=orders.find(o=>o.k===st.my);if(m&&m.s==='ready'&&!st.alerted){st.alerted=true;beep();clearInterval(iv);iv=setInterval(beep,4000)}render()}
 function place(){const it=MENU.map((m,i)=>(st.cart[i]?st.cart[i]+'× '+m[0]:'')).filter(Boolean).join('، ');
  const o={n:100+Math.floor(Math.random()*900),type:st.type,det:st.type==='سيارة'?st.plate.trim()+(st.color?' · '+st.color:''):st.plate.trim(),items:it,tot:total(),s:'new',ts:Date.now()};
  st.my=null;st.step=2;st.alerted=false;save(o)}
 function ringOn(){st.ring=true;try{navigator.wakeLock.request('screen')}catch(e){}beep();render();const id=st.my;OneSignalDeferred.push(async function(O){try{await O.login(id);await O.Notifications.requestPermission()}catch(e){}})}
-function done(){clearInterval(iv);stamps=Math.min(8,stamps+1);ls('g',stamps);st.step=3;render()}
-function reset(){st={step:0,type:'سيارة',plate:'',color:'',cart:{},my:null,ring:false,stars:0,alerted:false};render()}
+function done(){clearInterval(iv);ls('o','');stamps=Math.min(8,stamps+1);ls('g',stamps);st.step=3;render()}
+function reset(){clearInterval(iv);ls('o','');st={step:0,type:'سيارة',plate:'',color:'',cart:{},my:null,ring:false,stars:0,alerted:false};render()}
 function digits(n,on){return `<div class="board ${on?'on':''}"><small>${on?'طلبك جاهز':'رقم طلبك'}</small><div class="digits">${String(n).split('').map(d=>`<b>${d}</b>`).join('')}</div></div>`}
 function socialBtns(){const L=[['instagram','إنستقرام'],['tiktok','تيك توك'],['snapchat','سناب شات'],['x','إكس'],['maps','الخريطة'],['website','موقعنا']],a=L.filter(([k])=>/^https?:\/\//.test(social[k]||'')).map(([k,n])=>`<a href="${esc(social[k])}" target="_blank" rel="noopener">${n}</a>`).join('');return a?`<div class="card"><h2>تابعنا وأنت تنتظر</h2><div class="soc">${a}</div></div>`:''}
 function customer(){
@@ -139,6 +140,7 @@ async function writeTag(){try{await new NDEFReader().write({records:[{recordType
 function q(i,d){st.cart[i]=Math.max(0,(st.cart[i]||0)+d);render()}
 function upd(){const b=$('#go');if(b)b.disabled=!(total()&&valid())}
 function render(){const f=document.activeElement&&document.activeElement.id==='pl',p=f?st.plate:null;V.innerHTML=mode()==='s'?shop():customer()+(st.step>=2?socialBtns():'');$('#nc').className=mode()==='c'?'on':'';$('#ns').className=mode()==='s'?'on':'';if(f){const e=$('#pl');if(e){e.focus();e.setSelectionRange(p.length,p.length)}}}
+{const sv=ls('o');if(sv&&mode()==='c'){st.my=sv;st.step=2;st.alerted=true}}
 addEventListener('hashchange',render);
 render();
 (async()=>{try{const slug=new URLSearchParams(location.search).get('shop')||'demo';
