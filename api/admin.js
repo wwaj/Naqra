@@ -5,13 +5,15 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key) return res.status(500).json({ error: 'missing SUPABASE_SECRET_KEY' });
+  if (key.startsWith('sb_publishable_')) return res.status(500).json({ error: 'SUPABASE_SECRET_KEY يحتوي المفتاح العام (publishable). ضع المفتاح السري الذي يبدأ بـ sb_secret_' });
   const sb = createClient(SB, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const token = (req.headers.authorization || '').replace(/^Bearer /, '');
   const { data: u, error: ue } = await sb.auth.getUser(token);
   if (ue || !u || !u.user) return res.status(401).json({ error: 'unauthorized' });
-  const { data: ad } = await sb.from('admins').select('user_id').eq('user_id', u.user.id).maybeSingle();
-  if (!ad) return res.status(403).json({ error: 'ليس لديك صلاحية أدمن' });
+  const { data: ad, error: ae } = await sb.from('admins').select('user_id').eq('user_id', u.user.id).maybeSingle();
+  if (ae) return res.status(500).json({ error: 'خطأ قاعدة البيانات: ' + ae.message });
+  if (!ad) return res.status(403).json({ error: 'ليس لديك صلاحية أدمن. الحساب: ' + u.user.email + ' (' + u.user.id + ')' });
 
   const b = req.body || {};
   try {
