@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Taplo · لوحة الأدمن</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3eee2;--sf:#fffaf0;--ink:#10241d;--mut:#66786f;--ln:#ddd3bd;--br:#8a6a1f;--brt:#fff;--dp:#0f2a22;--gl:#d4b46a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1411;--sf:#12211c;--ink:#f3ecdc;--mut:#8fa398;--ln:#24372f;--br:#d4b46a;--brt:#1a1405;--dp:#050b09}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.7}
+.app{max-width:460px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{font-family:"Readex Pro",serif;font-size:26px;font-weight:700;color:var(--br)}
+.nav{display:flex;gap:4px;font-size:13px}
+.nav a{color:var(--mut);text-decoration:none;padding:5px 12px;border-radius:99px;border:1px solid transparent}
+.nav a.on{color:var(--ink);border-color:var(--br)}
+.board{background:var(--dp);border-radius:20px;padding:22px 16px;text-align:center;border:1px solid var(--gl);box-shadow:inset 0 0 0 5px var(--dp),inset 0 0 0 6px rgba(212,180,106,.35);margin-bottom:14px}
+.board small{display:block;color:#a9b8af;font-size:13px;margin-bottom:8px}
+.digits{display:flex;justify-content:center;gap:8px;direction:ltr}
+.digits b{font-family:"Readex Pro",monospace;font-size:52px;line-height:1;width:54px;padding:10px 0;border-radius:10px;background:#0b1a15;color:var(--gl);border:1px solid #2b4238}
+.board.on .digits b{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{background:var(--gl);color:#1a1405}}
+@media (prefers-reduced-motion:reduce){.board.on .digits b{animation:none;background:var(--gl);color:#1a1405}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+h2{font:700 19px "Readex Pro","IBM Plex Sans Arabic",serif;margin:0 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--br);color:var(--brt);font:600 16px "IBM Plex Sans Arabic",sans-serif;padding:14px;cursor:pointer}
+.btn.sec{background:none;color:var(--br);border:1.5px solid var(--br)}
+.btn:disabled{opacity:.35}
+.btn.sm{width:auto;padding:8px 18px;font-size:14px}
+.seg{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.seg button{flex:1;min-width:64px;padding:10px 6px;border:1.5px solid var(--ln);background:none;color:var(--ink);border-radius:12px;font:600 14px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.seg button.on{border-color:var(--br);background:var(--br);color:var(--brt)}
+input[type=text],input[type=password],input[type=email]{width:100%;padding:12px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--ink);font:16px "IBM Plex Sans Arabic",sans-serif;margin-bottom:10px}
+.cat{font:700 14px "Readex Pro",serif;color:var(--br);margin:12px 0 2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.row:last-child{border:0}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ln);background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stamps i{aspect-ratio:1;border:1.5px dashed var(--ln);border-radius:50%;display:grid;place-items:center;font-style:normal}
+.stamps i.f{border:1.5px solid var(--br);background:var(--br);color:var(--brt)}
+.stars button{background:none;border:0;font-size:32px;color:var(--ln);cursor:pointer}
+.stars button.on{color:var(--br)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpis div{border:1px solid var(--ln);border-radius:12px;padding:10px 4px;text-align:center}
+.kpis b{display:block;font:700 26px "Readex Pro",serif;color:var(--br)}
+.kpis span{font-size:12px;color:var(--mut)}
+.tag{font-size:12.5px;border:1px solid var(--br);color:var(--br);border-radius:99px;padding:1px 10px;margin-inline-end:6px}
+.empty{color:var(--mut);text-align:center;padding:14px}
+.soc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.soc a{display:block;text-align:center;padding:12px 6px;border:1.5px solid var(--br);border-radius:12px;color:var(--br);text-decoration:none;font-weight:600;font-size:14px}
+.live{font-size:12px;color:var(--mut);text-align:center;margin-top:16px}
+
+:root{--br2:#6f5416}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--br2:#b08d3a}}
+body{background:radial-gradient(120% 55% at 50% -8%,rgba(212,180,106,.24),transparent 62%),var(--bg);min-height:100vh}
+.logo{font-size:34px;position:relative;padding-bottom:7px}
+.logo::after{content:"";position:absolute;right:0;bottom:0;width:30px;height:2px;background:var(--br);border-radius:2px}
+.nav{background:var(--sf);border:1px solid var(--ln);border-radius:99px;padding:3px}
+.nav a{padding:6px 16px;font-weight:600}
+.nav a.on{background:var(--br);color:var(--brt);border-color:transparent}
+.board{border-radius:24px;padding:26px 14px 24px;background:linear-gradient(160deg,#154033,var(--dp) 72%);box-shadow:0 18px 40px -18px rgba(8,30,22,.65),inset 0 0 0 5px var(--dp),inset 0 0 0 6px rgba(212,180,106,.4)}
+.board small{letter-spacing:.04em}
+.digits b{position:relative;width:56px;padding:14px 0;border-radius:12px;background:linear-gradient(180deg,#10261e 0 50%,#0a1a14 50% 100%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.35)}
+.digits b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.6)}
+.card{border-radius:22px;padding:20px;box-shadow:0 10px 30px -22px rgba(16,36,29,.5)}
+h2{font-size:21px}
+.btn{background:linear-gradient(180deg,var(--br),var(--br2));border-radius:16px;padding:15px;box-shadow:0 8px 18px -10px var(--br2),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.sec{background:none;box-shadow:none}
+.seg button.on{background:linear-gradient(180deg,var(--br),var(--br2))}
+.row{padding:12px 0}
+.nfc{position:relative;height:72px;margin:-4px 0 6px}
+.nfc i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:1.5px solid var(--br);border-radius:50%;opacity:0;animation:rip 3s ease-out infinite}
+.nfc i:nth-child(2){animation-delay:1s}.nfc i:nth-child(3){animation-delay:2s}
+.nfc::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--br)}
+@keyframes rip{0%{transform:scale(.6);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nfc i{animation:none}.nfc i:first-child{opacity:.5;transform:scale(1.6)}}
+
+:root{--bg:#F5F2FC;--sf:#FFFFFF;--ink:#2B2146;--mut:#766E94;--ln:#E3DDF3;--br:#7A5FCB;--br2:#5F46AE;--brt:#FFFFFF;--dp:#2B2146;--gl:#D9CCFA}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15112A;--sf:#1F1A3A;--ink:#EEE9FF;--mut:#A59DC6;--ln:#342D57;--br:#B9A2F2;--br2:#9378DD;--brt:#1B1236;--dp:#0E0B1E;--gl:#D9CCFA}}
+body{background:radial-gradient(120% 55% at 50% -8%,rgba(155,128,230,.28),transparent 62%),var(--bg)}
+.logo{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:600;letter-spacing:.01em;color:var(--ink);padding-bottom:0}
+.logo::after{display:none}
+.logo svg{width:30px;height:30px;flex:none}
+.board{background:linear-gradient(160deg,#3B2D66,#2B2146 72%);border:1px solid #6E58B8;box-shadow:0 18px 40px -18px rgba(43,33,70,.7),inset 0 0 0 5px #2B2146,inset 0 0 0 6px rgba(185,162,242,.35)}
+.digits b{background:linear-gradient(180deg,#352A5C 0 50%,#2A2149 50% 100%);color:#D9CCFA;border:1px solid #4B3D82}
+.card{box-shadow:0 10px 30px -22px rgba(43,33,70,.5)}
+.digits.hero b{width:46px;font-size:40px;padding:12px 0}
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.svc button{padding:16px 6px;border:1.5px solid var(--ln);border-radius:14px;background:var(--sf);color:var(--ink);font:500 15px "Readex Pro","IBM Plex Sans Arabic",sans-serif;cursor:pointer}.svc button.on{border-color:var(--br);color:var(--br)}.svc button:disabled{opacity:.9}
+.nav{display:none!important}.top{justify-content:center}
+
+.nav{display:none!important}</style></head>
+<body><div class="app">
+<div class="top"><div class="logo"><span>Taplo · أدمن</span></div></div>
+<div id="v"></div><p class="live" id="live"></p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),V=$('#v');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb=supabase.createClient('https://qxdtnvboyasfvyrvlced.supabase.co','sb_publishable_a9efWD3OCc3ROSaZhRb9TQ_tP1MbG4U');
+async function api(action,d){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('سجّل دخول');
+ const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(Object.assign({action},d||{}))});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('خطأ '+r.status));return j}
+function gen(){const a=new Uint8Array(12);crypto.getRandomValues(a);const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from(a,x=>c[x%c.length]).join('')}
+function loginView(){V.innerHTML=`<div class="card"><h2>دخول الأدمن</h2><input type="email" id="em" dir="ltr" placeholder="البريد" autocapitalize="none"><input type="password" id="pw" dir="ltr" placeholder="كلمة المرور"><button class="btn" onclick="login()">دخول</button></div>`}
+async function login(){const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){alert('بيانات غير صحيحة');return}init()}
+async function logout(){await sb.auth.signOut();loginView()}
+async function init(){const {data:{session}}=await sb.auth.getSession();if(!session){loginView();return}
+ try{const j=await api('overview');V.innerHTML=shopsView(j.shops)+createView()+'<button class="btn sec" onclick="logout()">تسجيل خروج</button>'}
+ catch(e){V.innerHTML=`<div class="card"><h2>تعذر الفتح</h2><p class="mut">${esc(e.message)}</p><button class="btn sec" onclick="logout()">خروج</button></div>`}}
+function ago(t){if(!t)return '—';const m=Math.round((Date.now()-Date.parse(t))/60000);return m<60?m+' د':m<1440?Math.round(m/60)+' س':Math.round(m/1440)+' يوم'}
+function shopsView(L){return `<div class="card"><h2>المحلات (${L.length})</h2>${L.length?'':'<p class="mut">ما فيه محلات بعد.</p>'}</div>`+L.map(s=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(s.name)}</h2><span class="tag">${s.active?'شغّال':'موقوف'}</span></div><p class="mut" style="margin:6px 0">${esc(s.slug)} · ${esc(s.email||'بدون مستخدم')}</p><div class="kpis"><div><b>${s.today}</b><span>اليوم</span></div><div><b>${s.total}</b><span>الإجمالي</span></div><div><b>${s.rating||'—'}</b><span>التقييم</span></div></div><p class="mut" style="margin:8px 0">آخر طلب: ${ago(s.last)}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm sec" onclick="cp('${location.origin}/?shop=${esc(s.slug)}')">رابط العميل</button><button class="btn sm sec" onclick="cp('${location.origin}/#shop')">رابط لوحة المحل</button><button class="btn sm sec" onclick="rp('${s.id}')">كلمة مرور جديدة</button><button class="btn sm sec" onclick="act('${s.id}',${!s.active})">${s.active?'إيقاف':'تفعيل'}</button></div></div>`).join('')}
+function createView(){return `<div class="card"><h2>إضافة محل جديد</h2><input type="text" id="cn" placeholder="اسم المحل"><input type="text" id="cs" dir="ltr" placeholder="رمز المحل بالإنجليزي (مثل: cafe-oud)" autocapitalize="none"><input type="email" id="ce" dir="ltr" placeholder="بريد صاحب المحل" autocapitalize="none"><input type="text" id="cp" dir="ltr" placeholder="كلمة المرور (٨ أحرف+)"><button class="btn sec" style="margin-bottom:10px" onclick="$('#cp').value=gen()">توليد كلمة مرور</button><button class="btn" onclick="mk()">إنشاء المحل</button><div id="cr"></div></div>`}
+function cp(t){try{navigator.clipboard.writeText(t).then(()=>alert('تم النسخ'))}catch(e){prompt('انسخ',t)}}
+async function mk(){const d={name:$('#cn').value,slug:$('#cs').value,email:$('#ce').value,password:$('#cp').value};
+ try{await api('createShop',d);const o=location.origin;$('#cr').innerHTML=`<div class="card" style="margin-top:12px"><b>تم إنشاء المحل ✓</b><p class="mut" style="direction:ltr;text-align:left;margin:8px 0">لوحة المحل: ${o}/#shop<br>البريد: ${esc(d.email)}<br>كلمة المرور: ${esc(d.password)}<br>رابط العميل: ${o}/?shop=${esc(d.slug.toLowerCase())}</p><p class="mut">انسخها وأرسلها لصاحب المحل، ثم حدّث الصفحة.</p></div>`}
+ catch(e){alert(e.message)}}
+async function act(id,v){if(!confirm(v?'تفعيل المحل؟':'إيقاف المحل؟ العملاء ما يقدرون يستخدمون الخدمة.'))return;try{await api('setActive',{shop_id:id,active:v});init()}catch(e){alert(e.message)}}
+async function rp(id){const p=prompt('كلمة المرور الجديدة (٨ أحرف+)',gen());if(!p)return;try{await api('resetPassword',{shop_id:id,password:p});prompt('تم التغيير. انسخ كلمة المرور:',p)}catch(e){alert(e.message)}}
+init();
+</script></body></html>
